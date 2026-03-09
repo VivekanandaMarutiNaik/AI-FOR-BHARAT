@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JanMitra AI — Voice of the People</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--saffron:#FF6B00;--deep:#E55A00;--green:#128807;--navy:#0A0F2C;--cream:#FFF8EE;--gold:#F5A623}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Baloo 2',sans-serif;background:var(--navy);color:var(--cream);min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 15%,rgba(255,107,0,.1),transparent 55%),radial-gradient(ellipse 60% 40% at 85% 80%,rgba(18,136,7,.08),transparent 55%);pointer-events:none;z-index:0}
+
+  .header{position:relative;z-index:10;text-align:center;padding:2rem 1rem 1rem}
+  .badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,107,0,.12);border:1px solid rgba(255,107,0,.28);border-radius:100px;padding:.28rem .85rem;font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem}
+  .badge .dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite;display:inline-block}
+  .logo{font-size:clamp(2.2rem,6vw,4.5rem);font-weight:800;line-height:1}
+  .logo .jan{color:var(--saffron)}.logo .ai{font-size:.38em;vertical-align:super;color:var(--gold)}
+  .tagline{font-size:.85rem;color:rgba(255,248,238,.45);margin-top:.4rem}
+  .lang-strip{display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap;margin:.9rem auto 0;max-width:540px}
+  .lang-pill{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:100px;padding:.18rem .7rem;font-size:.68rem;color:rgba(255,248,238,.45)}
+
+  .main{position:relative;z-index:10;display:grid;grid-template-columns:1fr 295px 1fr;gap:1.2rem;max-width:1100px;margin:1rem auto;padding:0 1rem;align-items:start}
+  @media(max-width:860px){.main{grid-template-columns:1fr;justify-items:center}.col-l,.col-r{max-width:400px;width:100%}}
+
+  .card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1rem;margin-bottom:.8rem;backdrop-filter:blur(10px)}
+  .card-title{font-size:.6rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--saffron);margin-bottom:.7rem;display:flex;align-items:center;gap:.4rem}
+  .card-title::before{content:'';display:inline-block;width:11px;height:2px;background:var(--saffron);border-radius:2px}
+  .fi{display:flex;align-items:flex-start;gap:.6rem;padding:.42rem 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .fi:last-child{border-bottom:none}
+  .ficon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;background:rgba(255,107,0,.1);border:1px solid rgba(255,107,0,.15)}
+  .fh{font-size:.68rem;font-weight:700;color:var(--cream);margin-bottom:1px}
+  .fp{font-size:.57rem;color:rgba(255,248,238,.38);line-height:1.4}
+  .num-card{background:linear-gradient(135deg,rgba(255,107,0,.1),rgba(245,166,35,.07));border:1px solid rgba(255,107,0,.22);border-radius:14px;padding:1rem;text-align:center;margin-bottom:.8rem}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.8rem}
+  .sbox{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.7rem;text-align:center}
+  .sval{font-size:1.35rem;font-weight:800;color:var(--saffron);line-height:1;margin-bottom:2px}
+  .slab{font-size:.48rem;color:rgba(255,248,238,.35);text-transform:uppercase;letter-spacing:.05em}
+
+  /* PHONE */
+  .phone-wrap{display:flex;flex-direction:column;align-items:center}
+  .phone{width:100%;max-width:295px;background:linear-gradient(160deg,#2A2A40,#1A1A2E 40%,#111120);border-radius:24px 24px 28px 28px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 35px rgba(255,107,0,.1),0 25px 50px rgba(0,0,0,.7);transition:box-shadow .4s}
+  .phone.active{box-shadow:0 0 0 1px rgba(255,107,0,.35),0 0 65px rgba(255,107,0,.28),0 25px 50px rgba(0,0,0,.8)}
+  .p-top{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 4px}
+  .p-brand{font-size:.44rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,248,238,.2)}
+  .bars{display:flex;gap:2px;align-items:flex-end;height:9px}
+  .bars span{width:2.5px;background:var(--green);border-radius:1px;opacity:.65}
+  .bars span:nth-child(1){height:3px}.bars span:nth-child(2){height:5px}.bars span:nth-child(3){height:7px}.bars span:nth-child(4){height:9px}
+  .screen{margin:0 10px;background:#0D1B2A;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column}
+  .s-statusbar{display:flex;justify-content:space-between;padding:3px 8px;font-size:.44rem;font-family:'IBM Plex Mono',monospace;color:rgba(255,248,238,.25)}
+  .s-idle{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.3rem .8rem;text-align:center}
+  .s-connecting{display:none;flex-direction:column;align-items:center;justify-content:center;padding:1.3rem}
+  .s-connecting.on{display:flex}
+  .s-call{display:none;flex-direction:column}
+  .s-call.on{display:flex}
+  .c-header{padding:.4rem .6rem;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:.4rem;background:rgba(255,107,0,.04)}
+  .c-av{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--green));display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0}
+  .c-name{font-size:.62rem;font-weight:700}
+  .c-stat{font-size:.44rem;color:var(--green)}
+  .waveform{display:flex;gap:1.5px;align-items:center;height:13px;margin-left:auto;flex-shrink:0}
+  .waveform span{width:1.8px;background:var(--saffron);border-radius:1px;opacity:.3;transform:scaleY(.4);transition:all .15s}
+  .waveform.listen span{background:var(--green)}
+  .waveform.active span{opacity:.75;animation:wave .6s ease-in-out infinite alternate}
+  .waveform span:nth-child(1){height:5px;animation-delay:0s}.waveform span:nth-child(2){height:9px;animation-delay:.08s}.waveform span:nth-child(3){height:13px;animation-delay:.16s}.waveform span:nth-child(4){height:17px;animation-delay:.12s}.waveform span:nth-child(5){height:13px;animation-delay:.04s}.waveform span:nth-child(6){height:9px;animation-delay:.18s}.waveform span:nth-child(7){height:5px;animation-delay:.09s}
+  .status-bar{padding:.22rem .6rem;font-size:.46rem;font-weight:700;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em;display:none;align-items:center;gap:3px}
+  .status-bar.on{display:flex}
+  .s-dot{width:4px;height:4px;border-radius:50%;animation:blink .8s infinite;display:inline-block}
+  .msgs{overflow-y:auto;padding:.4rem .5rem;display:flex;flex-direction:column;gap:.28rem;min-height:95px;max-height:155px}
+  .msg{display:flex}.msg.user{justify-content:flex-end}
+  .bubble{max-width:87%;padding:.27rem .44rem;font-size:.57rem;color:rgba(255,248,238,.92);line-height:1.4;white-space:pre-wrap;border-radius:8px}
+  .msg.ai .bubble{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:8px 8px 8px 3px}
+  .msg.user .bubble{background:rgba(255,107,0,.18);border:1px solid rgba(255,107,0,.28);border-radius:8px 8px 3px 8px}
+  .ltag{display:inline-block;font-size:.39rem;font-weight:700;border-radius:3px;padding:.03rem .23rem;margin-right:3px;letter-spacing:.04em}
+  .l-HI{color:#FF6B00;background:rgba(255,107,0,.15)}.l-KN{color:#22C55E;background:rgba(34,197,94,.15)}.l-TE{color:#22C55E;background:rgba(34,197,94,.15)}.l-TA{color:#A78BFA;background:rgba(167,139,250,.15)}.l-BN{color:#F472B6;background:rgba(244,114,182,.15)}.l-EN{color:#F5A623;background:rgba(245,166,35,.15)}
+  .tdots{display:none;padding:.27rem .44rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:8px 8px 8px 3px;gap:3px;align-items:center;width:fit-content}
+  .tdots.on{display:flex}
+  .tdots span{width:4px;height:4px;border-radius:50%;background:rgba(255,248,238,.35);animation:typing 1s ease-in-out infinite}
+  .tdots span:nth-child(2){animation-delay:.2s}.tdots span:nth-child(3){animation-delay:.4s}
+
+  .mic-area{padding:.28rem .4rem .42rem;border-top:1px solid rgba(255,255,255,.06)}
+  .mic-btn-wrap{display:flex;justify-content:center;margin-bottom:.25rem}
+  #micBtn{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.25rem;transition:all .2s;background:linear-gradient(135deg,var(--saffron),var(--deep));box-shadow:0 3px 12px rgba(255,107,0,.35)}
+  #micBtn.listening{background:linear-gradient(135deg,#22C55E,#16A34A);animation:micPulse 1s infinite}
+  #micBtn:disabled{background:rgba(255,107,0,.2);cursor:not-allowed;box-shadow:none;animation:none}
+  .mic-hint{text-align:center;font-size:.44rem;font-family:'IBM Plex Mono',monospace;margin-bottom:.25rem;transition:color .3s}
+  .text-row{display:flex;gap:.27rem}
+  .t-input{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:.28rem .44rem;color:var(--cream);font-family:'Baloo 2',sans-serif;font-size:.56rem;outline:none}
+  .t-input::placeholder{color:rgba(255,248,238,.26)}
+  .t-send{width:22px;height:22px;border-radius:5px;border:none;background:linear-gradient(135deg,var(--saffron),var(--deep));color:white;cursor:pointer;font-size:.6rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+  .num-display{margin:6px 10px;background:rgba(255,255,255,.04);border-radius:5px;padding:5px 10px;font-family:'IBM Plex Mono',monospace;font-size:.9rem;font-weight:500;color:var(--cream);letter-spacing:.1em;text-align:center;border:1px solid rgba(255,255,255,.05);min-height:32px;display:flex;align-items:center;justify-content:center}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px 10px}
+  .key{aspect-ratio:1;border:1px solid rgba(255,255,255,.07);border-radius:7px;background:rgba(255,255,255,.05);color:var(--cream);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .1s}
+  .key:hover{background:rgba(255,107,0,.15)}.key:active{transform:scale(.91)}
+  .knum{font-size:.9rem;font-weight:700;line-height:1}
+  .ksub{font-size:.25rem;color:rgba(255,248,238,.28);letter-spacing:.1em;margin-top:1px}
+  .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;padding:4px 10px 14px}
+  #callBtn{aspect-ratio:1;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:linear-gradient(135deg,#22C55E,#16A34A);box-shadow:0 3px 12px rgba(34,197,94,.4);transition:all .15s}
+  #callBtn.end{background:linear-gradient(135deg,#EF4444,#DC2626);box-shadow:0 3px 12px rgba(239,68,68,.4)}
+  #callBtn:disabled{opacity:.6;cursor:not-allowed}
+
+  .qprompts{margin-top:.7rem;display:flex;gap:.28rem;flex-wrap:wrap;justify-content:center;max-width:295px}
+  .qbtn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.16rem .5rem;font-size:.52rem;color:rgba(255,248,238,.2);cursor:not-allowed;font-family:'Baloo 2',sans-serif;transition:all .2s}
+  .qbtn.active{color:rgba(255,248,238,.6);cursor:pointer}
+  .qbtn.active:hover{background:rgba(255,107,0,.1);border-color:rgba(255,107,0,.25);color:var(--gold)}
+  .qhint{width:100%;text-align:center;font-size:.46rem;color:rgba(255,248,238,.2);margin-top:3px}
+
+  .chat-box{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden}
+  .chat-top{display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}
+  .chat-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--green));display:flex;align-items:center;justify-content:center;font-size:.9rem}
+  .chat-name{font-weight:700;font-size:.78rem}
+  .chat-status{font-size:.54rem;color:var(--green);display:flex;align-items:center;gap:3px}
+  .chat-status::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite}
+  .live-badge{display:flex;align-items:center;gap:.35rem;padding:.28rem .85rem;background:rgba(18,136,7,.09);border-bottom:1px solid rgba(18,136,7,.12);font-size:.54rem;color:#4ade80;font-family:'IBM Plex Mono',monospace}
+  .live-dot{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:blink 1.5s infinite;display:inline-block}
+  .starters{display:flex;gap:.32rem;flex-wrap:wrap;padding:.42rem .85rem;border-bottom:1px solid rgba(255,255,255,.05)}
+  .sbtn{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.18rem .55rem;font-size:.56rem;color:rgba(255,248,238,.5);cursor:pointer;font-family:'Baloo 2',sans-serif;transition:all .2s}
+  .sbtn:hover{background:rgba(255,107,0,.1);border-color:rgba(255,107,0,.25);color:var(--gold)}
+  .chat-msgs{padding:.8rem;display:flex;flex-direction:column;gap:.65rem;min-height:140px;max-height:290px;overflow-y:auto}
+  .cmsg{display:flex;gap:.4rem;align-items:flex-start}.cmsg.user{flex-direction:row-reverse}
+  .cmsg-av{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.75rem}
+  .cmsg.ai .cmsg-av{background:linear-gradient(135deg,var(--saffron),var(--green))}
+  .cmsg.user .cmsg-av{background:rgba(255,107,0,.18);border:1px solid rgba(255,107,0,.28)}
+  .cbubble{max-width:78%;padding:.44rem .7rem;font-size:.72rem;color:rgba(255,248,238,.9);line-height:1.47;white-space:pre-wrap}
+  .cmsg.ai .cbubble{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px 10px 10px 3px}
+  .cmsg.user .cbubble{background:rgba(255,107,0,.12);border:1px solid rgba(255,107,0,.2);border-radius:10px 10px 3px 10px}
+  .chat-input-area{display:flex;gap:.45rem;padding:.55rem .85rem .85rem;border-top:1px solid rgba(255,255,255,.06);align-items:flex-end}
+  .ci{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:.5rem .75rem;color:var(--cream);font-family:'Baloo 2',sans-serif;font-size:.75rem;resize:none;outline:none;max-height:90px}
+  .ci::placeholder{color:rgba(255,248,238,.26)}.ci:focus{border-color:rgba(255,107,0,.4)}
+  .cs{width:35px;height:35px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--saffron),var(--deep));color:white;cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(255,107,0,.25)}
+  .cs:disabled{background:rgba(255,107,0,.25);cursor:not-allowed}
+
+  .footer{position:relative;z-index:10;text-align:center;padding:.7rem 1rem 1.5rem}
+  .chips{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:.28rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:7px;padding:.27rem .65rem;font-size:.58rem;font-weight:600;color:rgba(255,248,238,.42)}
+
+  .lang-sel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:.15rem .38rem;font-size:.52rem;color:rgba(255,248,238,.45);cursor:pointer;font-family:'Baloo 2',sans-serif;transition:all .15s}
+  .lang-sel:hover{background:rgba(255,107,0,.15);border-color:rgba(255,107,0,.3);color:var(--gold)}
+  .lang-sel.active{background:rgba(255,107,0,.2);border-color:rgba(255,107,0,.5);color:var(--saffron);font-weight:700}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  @keyframes wave{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+  @keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-3px);opacity:1}}
+  @keyframes ripple{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.3);opacity:0}}
+  @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  button:hover{filter:brightness(1.1)}
+  *::-webkit-scrollbar{width:3px}*::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="badge"><span class="dot"></span>AI for Bharat · Voice + Text · Free AI · No Login</div>
+  <h1 class="logo"><span class="jan">Jan</span>Mitra<span class="ai">AI</span></h1>
+  <p class="tagline">जन की आवाज़, AI की ताकत · 22+ Indian Languages · Voice Enabled</p>
+  <div class="lang-strip">
+    <span class="lang-pill">हिंदी</span><span class="lang-pill">தமிழ்</span><span class="lang-pill">తెలుగు</span><span class="lang-pill">বাংলা</span><span class="lang-pill">मराठी</span><span class="lang-pill">ಕನ್ನಡ</span><span class="lang-pill">ਪੰਜਾਬੀ</span><span class="lang-pill">English</span>
+  </div>
+</header>
+
+<div class="main">
+  <!-- LEFT -->
+  <div class="col-l">
+    <div class="num-card">
+      <div style="font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:rgba(255,248,238,.38);margin-bottom:.3rem">📞 Toll-Free Helpline</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:1.55rem;font-weight:700;color:var(--gold);letter-spacing:.05em;text-shadow:0 0 14px rgba(245,166,35,.4)">1800-JAN-MITRA</div>
+      <div style="font-size:.54rem;color:rgba(255,248,238,.3);font-style:italic;margin-top:.18rem">Works on 2G · 3G · 4G · Any phone</div>
+    </div>
+    <div class="stats">
+      <div class="sbox"><div class="sval">22+</div><div class="slab">Languages</div></div>
+      <div class="sbox"><div class="sval">&lt;2s</div><div class="slab">Response</div></div>
+      <div class="sbox"><div class="sval">🎙️</div><div class="slab">Voice AI</div></div>
+      <div class="sbox"><div class="sval">FREE</div><div class="slab">No Cost</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🎙️ How Voice Works</div>
+      <div class="fi"><span style="font-size:.9rem;flex-shrink:0">1️⃣</span><div><div class="fh">Press 📞 to Connect</div><div class="fp">Simulates calling the JanMitra helpline</div></div></div>
+      <div class="fi"><span style="font-size:.9rem;flex-shrink:0">2️⃣</span><div><div class="fh">Tap 🎙️ Mic Button</div><div class="fp">Allow microphone when browser asks</div></div></div>
+      <div class="fi"><span style="font-size:.9rem;flex-shrink:0">3️⃣</span><div><div class="fh">Speak in Any Language</div><div class="fp">Hindi, English, Telugu, Tamil, Kannada...</div></div></div>
+      <div class="fi"><span style="font-size:.9rem;flex-shrink:0">4️⃣</span><div><div class="fh">AI Listens & Speaks Back</div><div class="fp">Response in your same language, read aloud</div></div></div>
+      <div style="margin-top:.6rem;padding:.45rem;background:rgba(18,136,7,.08);border:1px solid rgba(18,136,7,.14);border-radius:7px;font-size:.54rem;color:#4ade80">💡 Use Chrome or Edge browser for best voice support</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Topics We Help With</div>
+      <div class="fi"><div class="ficon">🌾</div><div><div class="fh">Agriculture</div><div class="fp">Crops, fertilizers, mandi prices, seasons</div></div></div>
+      <div class="fi"><div class="ficon">🏛️</div><div><div class="fh">Govt Schemes</div><div class="fp">PM Kisan, Ayushman, MGNREGA, Ration Card</div></div></div>
+      <div class="fi"><div class="ficon">🏥</div><div><div class="fh">Health</div><div class="fp">Basic health, medicines, when to see doctor</div></div></div>
+      <div class="fi"><div class="ficon">⚖️</div><div><div class="fh">Legal Rights</div><div class="fp">RTI, Aadhaar, land records, voter ID</div></div></div>
+    </div>
+  </div>
+
+  <!-- CENTER PHONE -->
+  <div class="phone-wrap">
+    <div class="phone" id="thePhone">
+      <div class="p-top">
+        <span class="p-brand">JanMitra</span>
+        <div class="bars"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="screen">
+        <div class="s-statusbar"><span id="clockEl">00:00</span><span>2G/3G</span></div>
+        <div class="s-idle" id="sIdle">
+          <div style="font-size:2rem;margin-bottom:.3rem">🇮🇳</div>
+          <div style="font-size:.88rem;font-weight:700;letter-spacing:.05em">1800-JAN-MITRA</div>
+          <div style="font-size:.46rem;color:rgba(255,248,238,.27);text-transform:uppercase;letter-spacing:.09em;margin-top:.14rem">Tap 📞 to start voice call</div>
+        </div>
+        <div class="s-connecting" id="sConn">
+          <div style="position:relative;width:42px;height:42px;margin-bottom:.4rem">
+            <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#FF6B00,#128807);display:flex;align-items:center;justify-content:center;font-size:1.2rem;position:relative;z-index:1">🤖</div>
+            <div style="position:absolute;inset:-7px;border-radius:50%;border:1.5px solid rgba(255,107,0,.35);animation:ripple 1.8s ease-out infinite"></div>
+            <div style="position:absolute;inset:-7px;border-radius:50%;border:1.5px solid rgba(255,107,0,.35);animation:ripple 1.8s .7s ease-out infinite"></div>
+          </div>
+          <div style="font-weight:700;font-size:.78rem">JanMitra AI</div>
+          <div style="font-size:.45rem;color:var(--green);font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;margin-top:3px">CONNECTING...</div>
+        </div>
+        <div class="s-call" id="sCall">
+          <div class="c-header">
+            <div class="c-av">🤖</div>
+            <div style="flex:1"><div class="c-name">JanMitra AI</div><div class="c-stat" id="cStatText">CONNECTED</div></div>
+            <div class="waveform" id="waveform"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="status-bar" id="statusBar"><span class="s-dot" id="sDot"></span><span id="statusLabel"></span></div>
+          <div class="msgs" id="callMsgs"><div class="tdots" id="callTyping"><span></span><span></span><span></span></div></div>
+          <div class="mic-area">
+            <div class="mic-btn-wrap"><button id="micBtn" onclick="toggleMic()" title="Tap to speak">🎙️</button></div>
+            <div class="mic-hint" id="micHint" style="color:rgba(255,248,238,.3)">Tap 🎙️ to speak in any language</div>
+            <div class="text-row">
+              <input type="text" class="t-input" id="callTextInput" placeholder="Or type here..." onkeydown="if(event.key==='Enter')sendText()"/>
+              <button class="t-send" onclick="sendText()">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="num-display" id="numDisplay">1800-JAN-MITRA</div>
+      <div class="keypad">
+        <button class="key" onclick="pressKey('1')"><span class="knum">1</span></button>
+        <button class="key" onclick="pressKey('2')"><span class="knum">2</span><span class="ksub">ABC</span></button>
+        <button class="key" onclick="pressKey('3')"><span class="knum">3</span><span class="ksub">DEF</span></button>
+        <button class="key" onclick="pressKey('4')"><span class="knum">4</span><span class="ksub">GHI</span></button>
+        <button class="key" onclick="pressKey('5')"><span class="knum">5</span><span class="ksub">JKL</span></button>
+        <button class="key" onclick="pressKey('6')"><span class="knum">6</span><span class="ksub">MNO</span></button>
+        <button class="key" onclick="pressKey('7')"><span class="knum">7</span><span class="ksub">PQRS</span></button>
+        <button class="key" onclick="pressKey('8')"><span class="knum">8</span><span class="ksub">TUV</span></button>
+        <button class="key" onclick="pressKey('9')"><span class="knum">9</span><span class="ksub">WXYZ</span></button>
+        <button class="key" onclick="pressKey('*')"><span class="knum">*</span></button>
+        <button class="key" onclick="pressKey('0')"><span class="knum">0</span><span class="ksub">+</span></button>
+        <button class="key" onclick="pressKey('#')"><span class="knum">#</span></button>
+      </div>
+      <div class="actions">
+        <div></div>
+        <button id="callBtn" onclick="toggleCall()">📞</button>
+        <button onclick="setDialNum(dialNum.slice(0,-1))" style="aspect-ratio:1;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.06);color:rgba(255,248,238,.42);font-size:.8rem;display:flex;align-items:center;justify-content:center">⌫</button>
+      </div>
+    </div>
+    <div class="qprompts" id="qprompts">
+      <button class="qbtn" onclick="quickAsk('PM Kisan Yojana ke baare mein batao')">PM Kisan</button>
+      <button class="qbtn" onclick="quickAsk('Aadhaar card kaise update karein?')">Aadhaar</button>
+      <button class="qbtn" onclick="quickAsk('Ration card ke liye kaise apply karein?')">Ration Card</button>
+      <button class="qbtn" onclick="quickAsk('Ayushman Bharat scheme kya hai?')">Ayushman</button>
+      <button class="qbtn" onclick="quickAsk('ಪಿಎಂ ಕಿಸಾನ್ ಯೋಜನೆ ಏನು?')">ಕನ್ನಡ</button>
+      <button class="qbtn" onclick="quickAsk('వ్యవసాయ రుణాలు ఎలా పొందాలి?')">Telugu</button>
+      <div class="qhint" id="qhint">Press 📞 then tap a prompt</div>
+    </div>
+  </div>
+
+  <!-- RIGHT CHAT -->
+  <div class="col-r">
+    <div class="chat-box">
+      <div class="chat-top">
+        <div class="chat-av">🤖</div>
+        <div><div class="chat-name">JanMitra Chat</div><div class="chat-status">Live · Text Mode</div></div>
+        <div style="margin-left:auto;font-size:.55rem;color:rgba(255,248,238,.26);font-family:'IBM Plex Mono',monospace">Free AI · No Login</div>
+      </div>
+      <div class="live-badge"><span class="live-dot"></span>LIVE · Type in any Indian language · No key needed</div>
+      <div class="starters">
+        <button class="sbtn" onclick="chatQuick('Ayushman Bharat scheme ke baare mein batao')">Ayushman</button>
+        <button class="sbtn" onclick="chatQuick('MGNREGA mein kaise register karein?')">MGNREGA</button>
+        <button class="sbtn" onclick="chatQuick('Jan Dhan account kaise kholein?')">Jan Dhan</button>
+        <button class="sbtn" onclick="chatQuick('How to file an RTI application?')">RTI</button>
+        <button class="sbtn" onclick="chatQuick('ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಯಾವುವು?')">ಕನ್ನಡ</button>
+        <button class="sbtn" onclick="chatQuick('நெல் விதைப்பு எப்போது செய்வது?')">Tamil</button>
+      </div>
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="cmsg ai">
+          <div class="cmsg-av">🤖</div>
+          <div class="cbubble"><span class="ltag l-HI">HI</span>Namaste! 🙏 Main JanMitra AI hoon. Koi bhi sawaal poochein — PM Kisan, Aadhaar, Ration Card, health, farming ya kuch bhi! Any language works!</div>
+        </div>
+      </div>
+      <div id="chatTypingRow" style="display:none;padding:0 .8rem .4rem;gap:.4rem;align-items:center">
+        <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#FF6B00,#128807);display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0">🤖</div>
+        <div style="padding:.44rem .7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px 10px 10px 3px;display:flex;gap:3px">
+          <span style="width:4px;height:4px;border-radius:50%;background:rgba(255,248,238,.35);animation:typing 1s 0s infinite ease-in-out;display:inline-block"></span>
+          <span style="width:4px;height:4px;border-radius:50%;background:rgba(255,248,238,.35);animation:typing 1s .2s infinite ease-in-out;display:inline-block"></span>
+          <span style="width:4px;height:4px;border-radius:50%;background:rgba(255,248,238,.35);animation:typing 1s .4s infinite ease-in-out;display:inline-block"></span>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <textarea class="ci" id="chatInputEl" placeholder="Type in any language — Hindi, English, Telugu, Kannada, Tamil..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,90)+'px'"></textarea>
+        <button class="cs" id="chatSendBtn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:.8rem">
+      <div class="card-title">AI Capabilities</div>
+      <div class="fi"><div class="ficon">🌐</div><div><div class="fh">Auto Language Detection</div><div class="fp">Hindi, Tamil, Telugu, Kannada, Bengali & more</div></div></div>
+      <div class="fi"><div class="ficon">🎙️</div><div><div class="fh">Real Voice Input + Output</div><div class="fp">Mic listens, AI speaks back in your language</div></div></div>
+      <div class="fi"><div class="ficon">⚡</div><div><div class="fh">Powered by Free AI</div><div class="fp">No registration, no payment, no login needed</div></div></div>
+      <div class="fi"><div class="ficon">🌾</div><div><div class="fh">Topics: Schemes, Health, Farm</div><div class="fp">PM Kisan, Aadhaar, Ayushman, RTI, Agriculture</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="chips">
+    <div class="chip">🤖 Free AI (No Key)</div>
+    <div class="chip">🎙️ Web Speech API</div>
+    <div class="chip">🔊 Voice Synthesis</div>
+    <div class="chip">⚡ Zero Backend</div>
+    <div class="chip">🇮🇳 22+ Languages</div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   JANMITRA AI
+   Uses: Groq API — FREE tier (console.groq.com/keys)
+   Model: llama-3.3-70b-versatile
+   Voice: Web Speech API (STT + TTS) — browser built-in
+   Key stored in localStorage (never sent anywhere else)
+══════════════════════════════════════════════════════ */
+
+// ── GROQ AI CALL ──────────────────────────────────────
+const GROQ_KEY = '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';
+const SYSTEM = `You are JanMitra AI (जन मित्र) — a voice assistant for rural Indian citizens.
+
+LANGUAGE RULE — THIS IS YOUR MOST IMPORTANT INSTRUCTION:
+- Look at the [USER LANGUAGE DETECTED: X] tag in the message.
+- If it says Kannada → reply ENTIRELY in Kannada script (ಕನ್ನಡ). NOT Hindi. NOT Hinglish.
+- If it says Telugu → reply ENTIRELY in Telugu script (తెలుగు). NOT Hindi.
+- If it says Tamil → reply ENTIRELY in Tamil script (தமிழ்). NOT Hindi.
+- If it says Hindi → reply in Hindi/Hinglish.
+- If it says English → reply in English.
+- NEVER reply in Hindi when the user spoke Kannada, Telugu, or Tamil.
+- DO NOT mix in Hindi words when replying in Kannada/Telugu/Tamil.
+
+RESPONSE STYLE:
+- 2-3 short sentences only (will be read aloud)
+- Plain text only — no bullet points, no markdown, no asterisks
+- Simple, warm, helpful tone
+
+TOPICS: PM Kisan, Ayushman Bharat, MGNREGA, Ration Card, Aadhaar, Jan Dhan, agriculture, health, RTI, scholarships, land records.`;
+
+async function askAI(messages) {
+  if(!GROQ_KEY) throw new Error('API key not configured.');
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_KEY },
+    body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{role:'system',content:SYSTEM}, ...messages], max_tokens: 280, temperature: 0.7 })
+  });
+  if(!res.ok){
+    const e = await res.json().catch(()=>({}));
+    if(res.status===401) throw new Error('Invalid Groq key. Get a free one at console.groq.com/keys');
+    if(res.status===429) throw new Error('Rate limit. Wait a moment and try again.');
+    throw new Error(e?.error?.message || 'API error ' + res.status);
+  }
+  const data = await res.json();
+  return data?.choices?.[0]?.message?.content || '';
+}
+
+// ── LANGUAGE DETECTION ────────────────────────────────────────────────────────
+function detectLang(t) {
+  if (/[\u0C80-\u0CFF]/.test(t)) return 'KN'; // Kannada
+  if (/[\u0B80-\u0BFF]/.test(t)) return 'TA'; // Tamil
+  if (/[\u0C00-\u0C7F]/.test(t)) return 'TE'; // Telugu
+  if (/[\u0D00-\u0D7F]/.test(t)) return 'ML'; // Malayalam
+  if (/[\u0980-\u09FF]/.test(t)) return 'BN'; // Bengali
+  if (/[\u0A80-\u0AFF]/.test(t)) return 'GU'; // Gujarati
+  if (/[\u0900-\u097F]/.test(t)) return 'HI'; // Hindi/Marathi
+  return 'EN';
+}
+
+// ── SPEECH SYNTHESIS (AI speaks back) ────────────────────────────────────────
+const langCodes = {HI:'hi-IN',KN:'kn-IN',TE:'te-IN',TA:'ta-IN',ML:'ml-IN',BN:'bn-IN',GU:'gu-IN',EN:'en-IN'};
+
+// Wait for voices to load
+let voicesReady = false;
+let voicesList = [];
+function loadVoices() {
+  voicesList = window.speechSynthesis.getVoices();
+  if (voicesList.length) voicesReady = true;
+}
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function getBestVoice(targetLang) {
+  const voices = voicesList.length ? voicesList : window.speechSynthesis.getVoices();
+  const base = targetLang.split('-')[0]; // e.g. 'kn' from 'kn-IN'
+
+  // 1. Exact match (e.g. kn-IN)
+  let v = voices.find(v => v.lang === targetLang);
+  if (v) return v;
+
+  // 2. Same base language (e.g. kn-*)
+  v = voices.find(v => v.lang.startsWith(base + '-') || v.lang === base);
+  if (v) return v;
+
+  // 3. For Indian languages with no voice, use English-India rather than
+  //    accidentally picking a Hindi voice — text will still display correctly
+  //    and the AI response will be in the right language visually
+  v = voices.find(v => v.lang === 'en-IN');
+  if (v) return v;
+
+  // 4. Any English voice as last resort
+  v = voices.find(v => v.lang.startsWith('en'));
+  return v || voices[0];
+}
+
+function speak(text, lang, cb) {
+  if (!window.speechSynthesis) { cb?.(); return; }
+  window.speechSynthesis.cancel();
+  const targetLang = langCodes[lang] || 'hi-IN';
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = targetLang;
+  u.rate = 0.88; u.pitch = 1.0; u.volume = 1.0;
+  const voice = getBestVoice(targetLang);
+  if (voice) u.voice = voice;
+  u.onend = cb; u.onerror = cb;
+  window.speechSynthesis.speak(u);
+}
+function stopSpeaking() { window.speechSynthesis?.cancel(); }
+
+// ── PHONE STATE ───────────────────────────────────────────────────────────────
+let phase='idle', callSecs=0, callTimer=null, dialNum='', phoneHistory=[], busy=false;
+
+function pressKey(k) {
+  if (phase!=='idle') return;
+  dialNum=(dialNum+k).slice(0,15);
+  setDialNum(dialNum);
+}
+function setDialNum(v) { dialNum=v; document.getElementById('numDisplay').textContent=v||'1800-JAN-MITRA'; }
+function toggleCall() { if(phase==='idle')startCall(); else if(phase==='connected')endCall(); }
+
+async function startCall() {
+  phase='connecting'; busy=false; phoneHistory=[]; callSecs=0;
+  document.getElementById('thePhone').classList.add('active');
+  document.getElementById('sIdle').style.display='none';
+  document.getElementById('sConn').classList.add('on');
+  document.getElementById('callBtn').disabled=true;
+  setClockDisplay('Connecting...');
+  await new Promise(r=>setTimeout(r,1600));
+  document.getElementById('sConn').classList.remove('on');
+  document.getElementById('sCall').classList.add('on');
+  document.getElementById('callBtn').classList.add('end');
+  document.getElementById('callBtn').textContent='📵';
+  document.getElementById('callBtn').disabled=false;
+  document.getElementById('callMsgs').innerHTML='<div class="tdots on" id="callTyping"><span></span><span></span><span></span></div>';
+  phase='connected';
+  callTimer=setInterval(()=>{callSecs++;setClockDisplay(fmt(callSecs));},1000);
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.add('active'));
+  document.getElementById('qhint').textContent='↑ Tap a prompt during call';
+  setStatus('thinking','🧠 Connecting...');
+  busy=true;
+  try {
+    const g = await askAI([{role:'user',content:'Greet the caller warmly in Hinglish (Hindi+English mix). You are JanMitra AI. Say your name and ask what help they need. 2 sentences max, plain text only.'}]);
+    phoneHistory=[{role:'user',content:'Greet.'},{role:'assistant',content:g}];
+    removeCT(); addCallMsg('ai',g);
+    setStatus('speaking','🔊 Speaking...');
+    setWave('speak');
+    speak(g,detectLang(g),()=>{clearStatus();setWave('off');busy=false;});
+  } catch(e) {
+    removeCT();
+    const fb='Namaste! Main JanMitra AI hoon. Aap kya jaanna chahte hain? Kisi bhi bhasha mein poochh sakte hain!';
+    addCallMsg('ai',fb);
+    speak(fb,'HI',()=>{clearStatus();setWave('off');busy=false;});
+  }
+}
+
+function endCall() {
+  stopSpeaking(); stopMic(); clearInterval(callTimer);
+  phase='ended'; busy=false;
+  document.getElementById('thePhone').classList.remove('active');
+  document.getElementById('sCall').classList.remove('on');
+  document.getElementById('sIdle').style.display='';
+  document.getElementById('callBtn').classList.remove('end');
+  document.getElementById('callBtn').textContent='📞';
+  document.getElementById('callBtn').disabled=false;
+  setClockDisplay(fmt(callSecs)+' · Ended');
+  clearStatus(); setWave('off');
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('qhint').textContent='Press 📞 then tap a prompt';
+  dialNum=''; setDialNum(''); lastSpokenLang='';
+  setTimeout(()=>{phase='idle';setClockDisplay(nowTime());},2500);
+}
+
+async function processVoice(text) {
+  if(busy||phase!=='connected') return;
+  busy=true;
+  addCallMsg('user',text);
+  // Detect language from user's message so AI can be told explicitly
+  const detectedLang = detectLang(text);
+  const langNames = {HI:'Hindi',KN:'Kannada',TE:'Telugu',TA:'Tamil',ML:'Malayalam',BN:'Bengali',GU:'Gujarati',EN:'English'};
+  const langName = langNames[detectedLang] || 'the same language as the user';
+  // Prepend a strong language instruction to this message
+  const langInstruction = `[USER LANGUAGE DETECTED: ${langName}. You MUST reply in ${langName} only. Do NOT switch to Hindi or any other language.]\n${text}`;
+  phoneHistory.push({role:'user',content:langInstruction});
+  setStatus('thinking','🧠 Thinking...');
+  setWave('off');
+  const ct=document.getElementById('callTyping');
+  if(ct) ct.className='tdots on';
+  try {
+    const reply=await askAI(phoneHistory.slice(-10));
+    phoneHistory.push({role:'assistant',content:reply});
+    const ct2=document.getElementById('callTyping');
+    if(ct2) ct2.className='tdots';
+    addCallMsg('ai',reply);
+    setStatus('speaking','🔊 Speaking...');
+    setWave('speak');
+    speak(reply,detectLang(reply),()=>{clearStatus();setWave('off');busy=false;});
+  } catch(e) {
+    const ct2=document.getElementById('callTyping');
+    if(ct2) ct2.className='tdots';
+    addCallMsg('ai','Sorry, try again. / माफ करें, दोबारा कोशिश करें।');
+    clearStatus(); busy=false;
+  }
+}
+
+async function sendText() {
+  const t=document.getElementById('callTextInput').value.trim();
+  if(!t||busy) return;
+  document.getElementById('callTextInput').value='';
+  await processVoice(t);
+}
+async function quickAsk(q) { if(phase!=='connected'||busy) return; await processVoice(q); }
+
+function addCallMsg(from,text) {
+  const container=document.getElementById('callMsgs');
+  const typing=document.getElementById('callTyping');
+  const lang=detectLang(text);
+  const div=document.createElement('div');
+  div.className='msg '+from;
+  div.innerHTML=`<div class="bubble"><span class="ltag l-${lang}">${lang}</span>${escHtml(text)}</div>`;
+  typing?container.insertBefore(div,typing):container.appendChild(div);
+  container.scrollTop=container.scrollHeight;
+}
+function removeCT(){const el=document.getElementById('callTyping');if(el)el.className='tdots';}
+
+// ── MIC — SMART AUTO-DETECT ───────────────────────────────────────────────────
+let micOn = false;
+let activeRecogs = [];
+let lastSpokenLang = '';
+
+const srLangCodes = {HI:'hi-IN',KN:'kn-IN',TE:'te-IN',TA:'ta-IN',ML:'ml-IN',BN:'bn-IN',GU:'gu-IN',EN:'en-IN'};
+
+function toggleMic() { if (busy) return; if (micOn) stopAllMics(); else startMic(); }
+
+function startMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { addCallMsg('ai','🎙️ Voice needs Chrome or Edge browser. Use the text box below.'); return; }
+  stopSpeaking();
+  micOn = true;
+
+  document.getElementById('micBtn').classList.add('listening');
+  document.getElementById('micBtn').textContent = '🔴';
+  document.getElementById('micHint').textContent = 'Listening... speak now';
+  document.getElementById('micHint').style.color = '#22C55E';
+  setStatus('listening','🎙️ Listening...');
+  setWave('listen');
+
+  // Use last spoken language for accurate transcription, else leave empty for browser default
+  const r = new SR();
+  r.continuous = false;
+  r.interimResults = false;
+  r.lang = lastSpokenLang ? (srLangCodes[lastSpokenLang] || 'hi-IN') : 'hi-IN';
+  activeRecogs = [r];
+
+  r.onresult = e => {
+    const raw = e.results[0][0].transcript.trim();
+    if (!raw) return;
+    stopAllMics();
+
+    // Detect actual language from the transcript characters
+    const detected = detectLang(raw);
+    lastSpokenLang = detected;
+
+    // If the transcript came back in wrong script (e.g. romanized),
+    // re-run with the correct language code to get native script
+    const correctLangCode = srLangCodes[detected] || 'hi-IN';
+    if (correctLangCode !== r.lang && detected !== 'EN') {
+      // Re-listen once with correct language to get proper script
+      const r2 = new SR();
+      r2.continuous = false; r2.interimResults = false; r2.lang = correctLangCode;
+      r2.onresult = e2 => {
+        const t2 = e2.results[0][0].transcript.trim();
+        stopAllMics();
+        if (t2) processVoice(t2);
+        else processVoice(raw); // fallback to original
+      };
+      r2.onerror = () => { stopAllMics(); processVoice(raw); };
+      r2.onend = () => {};
+      // Brief visual cue
+      document.getElementById('micBtn').classList.add('listening');
+      document.getElementById('micBtn').textContent = '🔴';
+      document.getElementById('micHint').textContent = `Tuning for ${detected}... speak again`;
+      document.getElementById('micHint').style.color = '#F5A623';
+      micOn = true;
+      activeRecogs = [r2];
+      try { r2.start(); } catch(e) { processVoice(raw); }
+    } else {
+      processVoice(raw);
+    }
+  };
+
+  r.onerror = e => { stopAllMics(); };
+  r.onend = () => { if (micOn) stopAllMics(); };
+  try { r.start(); } catch(e) { stopAllMics(); }
+}
+
+function stopAllMics() {
+  micOn = false;
+  activeRecogs.forEach(r => { try { r.abort(); } catch(e) {} });
+  activeRecogs = [];
+  document.getElementById('micBtn').classList.remove('listening');
+  document.getElementById('micBtn').textContent = '🎙️';
+  document.getElementById('micHint').textContent = 'Tap 🎙️ to speak in any language';
+  document.getElementById('micHint').style.color = 'rgba(255,248,238,.3)';
+  if (phase==='connected' && !busy) { clearStatus(); setWave('off'); }
+}
+function stopMic() { stopAllMics(); }
+
+// ── STATUS & WAVE ─────────────────────────────────────────────────────────────
+function setStatus(type,label){
+  const bar=document.getElementById('statusBar'),dot=document.getElementById('sDot'),lbl=document.getElementById('statusLabel');
+  const c={listening:'#22C55E',thinking:'#F5A623',speaking:'#FF6B00'}[type]||'transparent';
+  bar.style.background=c+'22'; bar.style.color=c; dot.style.background=c;
+  lbl.textContent=label; bar.classList.add('on');
+  document.getElementById('cStatText').textContent=label;
+}
+function clearStatus(){document.getElementById('statusBar').classList.remove('on');document.getElementById('cStatText').textContent='CONNECTED · JANMITRA AI';}
+function setWave(mode){const w=document.getElementById('waveform');w.className='waveform'+(mode==='speak'?' active':mode==='listen'?' active listen':'');}
+
+// ── CHAT ──────────────────────────────────────────────────────────────────────
+let chatHistory=[], chatBusy=false;
+
+async function sendChat(){
+  const el=document.getElementById('chatInputEl');
+  const t=el.value.trim();
+  if(!t||chatBusy) return;
+  el.value=''; el.style.height='auto';
+  addChatMsg('user',t);
+  const detectedLang = detectLang(t);
+  const langNames = {HI:'Hindi',KN:'Kannada',TE:'Telugu',TA:'Tamil',ML:'Malayalam',BN:'Bengali',GU:'Gujarati',EN:'English'};
+  const langName = langNames[detectedLang] || 'the same language as the user';
+  const langInstruction = `[USER LANGUAGE DETECTED: ${langName}. You MUST reply in ${langName} only.]\n${t}`;
+  chatHistory.push({role:'user',content:langInstruction});
+  chatBusy=true;
+  document.getElementById('chatSendBtn').disabled=true;
+  document.getElementById('chatTypingRow').style.display='flex';
+  scrollChat();
+  try {
+    const r=await askAI(chatHistory.slice(-12));
+    chatHistory.push({role:'assistant',content:r});
+    addChatMsg('ai',r);
+  } catch(e) {
+    addChatMsg('ai','Sorry, could not connect. Please try again. / दोबारा कोशिश करें।');
+  }
+  chatBusy=false;
+  document.getElementById('chatSendBtn').disabled=false;
+  document.getElementById('chatTypingRow').style.display='none';
+  scrollChat();
+}
+async function chatQuick(q){if(chatBusy)return;document.getElementById('chatInputEl').value=q;await sendChat();}
+function addChatMsg(from,text){
+  const c=document.getElementById('chatMsgs');
+  const lang=detectLang(text);
+  const d=document.createElement('div');
+  d.className='cmsg '+from;
+  d.innerHTML=`<div class="cmsg-av">${from==='ai'?'🤖':'👤'}</div><div class="cbubble"><span class="ltag l-${lang}">${lang}</span>${escHtml(text)}</div>`;
+  c.appendChild(d); scrollChat();
+}
+function scrollChat(){const c=document.getElementById('chatMsgs');setTimeout(()=>c.scrollTop=c.scrollHeight,50);}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function escHtml(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function nowTime(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
+function setClockDisplay(v){document.getElementById('clockEl').textContent=v;}
+setInterval(()=>{if(phase==='idle'||phase==='ended')setClockDisplay(nowTime());},1000);
+setClockDisplay(nowTime());
+</script>
+</body>
+</html>
